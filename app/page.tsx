@@ -1,67 +1,119 @@
-"use client";
-
 import Image from "next/image";
-import { motion } from "framer-motion";
+import Link from "next/link";
+
+const featuredProjects = [
+  {
+    name: "My Portfolio",
+    description: "My Operating System (OS) Final Project.",
+    image: "/portfolio.png",
+    href: "https://jessiecatubay.vercel.app",
+    number: "01",
+  },
+  {
+    name: "E-Commerce",
+    description: "A React e-commerce website built for a midterm project.",
+    image: "/ecommerce.png",
+    href: "https://final-apps-dev-midterm.vercel.app/",
+    number: "02",
+  },
+];
 
 export default function Home() {
   return (
-    <section className="w-full max-w-6xl mx-auto px-6 py-28 md:py-20 grid grid-cols-1 md:grid-cols-2 gap-12 items-center relative">
-      {/* LEFT CONTENT */}
-      <motion.div
-        initial={{ opacity: 0, x: -50 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.8 }}
-        className="space-y-6"
-      >
-        <h1 className="text-4xl md:text-5xl font-extrabold leading-tight tracking-tight">
-          Hi, I'm{" "}
-          <span className="bg-gradient-to-r from-blue-500 to-indigo-600 bg-clip-text text-transparent">
-            Jessie Francis Catubay
-          </span>
-        </h1>
+    <div className="page-enter">
+      <section className="home-hero">
+        <div className="hero-copy">
+          <span className="eyebrow">BSIT student · Web developer</span>
+          <h1 className="hero-title">
+            Jessie Francis
+            <span>Catubay.</span>
+          </h1>
+          <p className="hero-description">
+            I&apos;m a web developer focused on building useful, well-crafted
+            websites. My work leans toward backend development with Node.js,
+            Express.js, JavaScript, and TypeScript.
+          </p>
+          <p className="hero-description">
+            I&apos;m continuously improving my skills and exploring modern
+            technologies to make efficient, high-quality applications.
+          </p>
+          <div className="button-row">
+            <Link className="button" href="/projects">
+              Explore my work <span className="button-arrow" aria-hidden="true">↗</span>
+            </Link>
+            <Link className="button button-secondary" href="/contact">
+              Get in touch
+            </Link>
+          </div>
+        </div>
 
-        <p className="text-lg text-gray-600 leading-relaxed">
-          I'm a passionate web developer focused on building beautiful and
-          functional websites. My expertise is primarily in Backend Development
-          using{" "}
-          <span className="font-semibold text-gray-800">
-            Node.js, Express.js, JavaScript, and TypeScript
-          </span>.
-        </p>
+        <figure className="hero-image-wrap">
+          <Image
+            className="hero-image"
+            src="/my-profile.jpg"
+            alt="Jessie Francis Catubay"
+            width={700}
+            height={850}
+            priority
+            sizes="(max-width: 680px) 78vw, (max-width: 900px) 34vw, 390px"
+          />
+          <figcaption className="image-caption">
+            <span>Jessie Francis Catubay</span>
+            <span>Portfolio / Profile</span>
+          </figcaption>
+        </figure>
+      </section>
 
-        <p className="text-lg text-gray-600 leading-relaxed">
-          I’m continuously improving my skills and exploring modern technologies
-          to deliver efficient, scalable, and high-quality applications.
-        </p>
+      <section className="home-meta" aria-label="Profile details">
+        <div className="meta-item">
+          <span className="section-index">01 / Focus</span>
+          <span className="meta-value">Backend development</span>
+        </div>
+        <div className="meta-item">
+          <span className="section-index">02 / Interest</span>
+          <span className="meta-value">Backend APIs</span>
+        </div>
+        <div className="meta-item">
+          <span className="section-index">03 / Currently</span>
+          <span className="meta-value">Studying BSIT</span>
+        </div>
+      </section>
 
-        <a
-          href="/projects"
-          className="inline-block px-6 py-3 bg-indigo-600 text-white rounded-xl shadow-md hover:bg-indigo-700 transition-all font-semibold"
-        >
-          View My Projects
-        </a>
-      </motion.div>
-
-      {/* PROFILE IMAGE */}
-      <motion.div
-        initial={{ opacity: 0, x: 50, scale: 0.8 }}
-        animate={{ opacity: 1, x: 0, scale: 1 }}
-        transition={{ duration: 0.8 }}
-        className="flex justify-center relative"
-      >
-        <Image
-          src="/my-profile.jpg"
-          alt="Jessie Francis Catubay"
-          width={350} // smaller size
-          height={350}
-          priority
-          className="rounded-2xl shadow-2xl object-cover border-4 border-white hover:scale-105 transition-transform"
-        />
-      </motion.div>
-
-      {/* OPTIONAL: Background decorative circle */}
-      <div className="absolute top-0 right-0 w-72 h-72 bg-blue-200/20 rounded-full -z-10 blur-3xl"></div>
-      <div className="absolute bottom-0 left-0 w-96 h-96 bg-indigo-200/20 rounded-full -z-10 blur-3xl"></div>
-    </section>
+      <section className="home-work">
+        <div className="section-heading">
+          <div>
+            <span className="section-index">A selection of recent work</span>
+            <h2>Selected projects</h2>
+          </div>
+          <Link className="text-link" href="/projects">
+            All projects <span className="button-arrow" aria-hidden="true">↗</span>
+          </Link>
+        </div>
+        <div className="featured-grid">
+          {featuredProjects.map((project) => (
+            <a
+              className="featured-project"
+              href={project.href}
+              key={project.name}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <Image
+                className="featured-project-image"
+                src={project.image}
+                alt=""
+                fill
+                sizes="(max-width: 680px) 100vw, 50vw"
+              />
+              <div className="featured-project-copy">
+                <span className="project-number">{project.number} / Selected work</span>
+                <h3>{project.name}</h3>
+                <p>{project.description}</p>
+              </div>
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }

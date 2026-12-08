@@ -61,9 +61,9 @@ export default function Scheduling() {
       return;
     }
 
-    const proc: ResultProcess[] = processes.map(p => ({
-      ...p,
-      remaining: p.burst,
+    const proc: ResultProcess[] = processes.map((process) => ({
+      ...process,
+      remaining: process.burst,
     }));
 
     let time = 0;
@@ -73,17 +73,16 @@ export default function Scheduling() {
     let lastProcess: string | null = null;
 
     while (completed < n) {
-      const available = proc.filter(p => p.arrival <= time && p.remaining > 0);
+      const available = proc.filter((process) => process.arrival <= time && process.remaining > 0);
       if (available.length === 0) {
         time++;
         continue;
       }
 
-      const current = available.reduce((prev, curr) =>
-        curr.remaining < prev.remaining ? curr : prev
+      const current = available.reduce((previous, next) =>
+        next.remaining < previous.remaining ? next : previous
       );
 
-      // Gantt chart
       if (lastProcess !== current.name) {
         ganttChart.push({ name: current.name, start: time, end: time + 1 });
       } else {
@@ -107,70 +106,73 @@ export default function Scheduling() {
   };
 
   return (
-    <section className="w-full max-w-5xl mx-auto space-y-10 animate-fade-up">
-      {/* TITLE */}
-      <div className="space-y-2 text-center">
-        <h1 className="text-4xl font-extrabold tracking-tight">
-          Scheduling:{" "}
-          <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-            Shortest Job First (Preemptive)
-          </span>
-        </h1>
-        <p className="text-gray-600">
-          Add processes and calculate their waiting and turnaround times using
-          SJF preemptive scheduling.
-        </p>
+    <section className="scheduling-page page-enter">
+      <div className="scheduling-intro">
+        <div>
+          <span className="eyebrow">Operating systems · Interactive tool</span>
+          <h1 className="page-title">CPU scheduling.</h1>
+          <p className="page-intro">
+            Add processes to calculate waiting and turnaround times using
+            preemptive Shortest Job First scheduling.
+          </p>
+        </div>
+        <span className="section-index">SJF / PREEMPTIVE</span>
       </div>
 
-      {/* INPUT FORM */}
-      <div className="bg-white shadow-md border border-gray-200 rounded-2xl p-6 space-y-5 animate-zoom-in">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <input
-            type="text"
-            placeholder="Process Name"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="flex-1 border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-          />
-          <input
-            type="number"
-            placeholder="Arrival Time"
-            value={arrival}
-            onChange={(e) => setArrival(e.target.value)}
-            className="flex-1 border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-          />
-          <input
-            type="number"
-            placeholder="Burst Time"
-            value={burst}
-            onChange={(e) => setBurst(e.target.value)}
-            className="flex-1 border border-gray-300 rounded-lg p-2 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-          />
-          <button
-            onClick={addProcess}
-            className="bg-indigo-600 text-white px-4 py-2 rounded-lg shadow hover:bg-indigo-700 transition"
-          >
-            Add
+      <section className="scheduler-panel" aria-label="Scheduling calculator">
+        <div className="scheduler-form">
+          <label className="field-label field-process">
+            Process name
+            <input
+              type="text"
+              placeholder="e.g. P1"
+              value={name}
+              onChange={(event) => setName(event.target.value)}
+            />
+          </label>
+          <label className="field-label">
+            Arrival time
+            <input
+              type="number"
+              min="0"
+              step="1"
+              placeholder="0"
+              value={arrival}
+              onChange={(event) => setArrival(event.target.value)}
+            />
+          </label>
+          <label className="field-label">
+            Burst time
+            <input
+              type="number"
+              min="1"
+              step="1"
+              placeholder="1"
+              value={burst}
+              onChange={(event) => setBurst(event.target.value)}
+            />
+          </label>
+          <button className="button" type="button" onClick={addProcess}>
+            Add process <span className="button-arrow" aria-hidden="true">+</span>
           </button>
         </div>
 
-        {/* PROCESS LIST */}
         {processes.length > 0 && (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+          <div className="process-list-wrap">
+            <table className="data-table">
               <thead>
-                <tr className="bg-gray-100">
-                  <th className="px-3 py-2 border">Name</th>
-                  <th className="px-3 py-2 border">Arrival</th>
-                  <th className="px-3 py-2 border">Burst</th>
+                <tr>
+                  <th scope="col">Process</th>
+                  <th scope="col">Arrival</th>
+                  <th scope="col">Burst</th>
                 </tr>
               </thead>
               <tbody>
-                {processes.map((p, i) => (
-                  <tr key={i} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 border">{p.name}</td>
-                    <td className="px-3 py-2 border">{p.arrival}</td>
-                    <td className="px-3 py-2 border">{p.burst}</td>
+                {processes.map((process, index) => (
+                  <tr key={`${process.name}-${index}`}>
+                    <td>{process.name}</td>
+                    <td>{process.arrival}</td>
+                    <td>{process.burst}</td>
                   </tr>
                 ))}
               </tbody>
@@ -178,71 +180,62 @@ export default function Scheduling() {
           </div>
         )}
 
-        <div className="flex gap-3 mt-3 flex-wrap">
-          <button
-            onClick={calculateSJFPreemptive}
-            className="flex-1 bg-indigo-600 text-white font-semibold py-3 rounded-lg shadow hover:bg-indigo-700 transition"
-          >
-            Calculate SJF
+        <div className="scheduler-actions">
+          <button className="button" type="button" onClick={calculateSJFPreemptive}>
+            Calculate schedule <span className="button-arrow" aria-hidden="true">↗</span>
           </button>
-          <button
-            onClick={resetAll}
-            className="flex-1 bg-gray-400 text-white font-semibold py-3 rounded-lg shadow hover:bg-gray-500 transition"
-          >
+          <button className="button button-secondary" type="button" onClick={resetAll}>
             Reset
           </button>
         </div>
-      </div>
+      </section>
 
-      {/* RESULTS */}
       {results.length > 0 && (
-        <div className="space-y-5 animate-fade-up">
-          <h2 className="text-2xl font-bold text-gray-900">Results</h2>
-
-          <div className="overflow-x-auto">
-            <table className="w-full border-collapse text-left">
+        <section className="scheduler-results" aria-labelledby="results-title">
+          <h2 id="results-title">Results</h2>
+          <div className="results-table-wrap">
+            <table className="data-table">
               <thead>
-                <tr className="bg-gray-100">
-                  <th className="px-3 py-2 border">Process</th>
-                  <th className="px-3 py-2 border">Arrival</th>
-                  <th className="px-3 py-2 border">Burst</th>
-                  <th className="px-3 py-2 border">Completion</th>
-                  <th className="px-3 py-2 border">Turnaround</th>
-                  <th className="px-3 py-2 border">Waiting</th>
+                <tr>
+                  <th scope="col">Process</th>
+                  <th scope="col">Arrival</th>
+                  <th scope="col">Burst</th>
+                  <th scope="col">Completion</th>
+                  <th scope="col">Turnaround</th>
+                  <th scope="col">Waiting</th>
                 </tr>
               </thead>
               <tbody>
-                {results.map((p, i) => (
-                  <tr key={i} className="hover:bg-gray-50">
-                    <td className="px-3 py-2 border">{p.name}</td>
-                    <td className="px-3 py-2 border">{p.arrival}</td>
-                    <td className="px-3 py-2 border">{p.burst}</td>
-                    <td className="px-3 py-2 border">{p.completion}</td>
-                    <td className="px-3 py-2 border">{p.turnaround}</td>
-                    <td className="px-3 py-2 border">{p.waiting}</td>
+                {results.map((process, index) => (
+                  <tr key={`${process.name}-${index}`}>
+                    <td>{process.name}</td>
+                    <td>{process.arrival}</td>
+                    <td>{process.burst}</td>
+                    <td>{process.completion}</td>
+                    <td>{process.turnaround}</td>
+                    <td>{process.waiting}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
 
-          {/* GANTT CHART */}
-          <div className="overflow-x-auto mt-5">
-            <h3 className="text-xl font-semibold mb-2">Gantt Chart</h3>
-            <div className="flex items-center space-x-1 h-16">
-              {gantt.map((g, i) => (
+          <div className="gantt-wrap">
+            <h3 className="gantt-title">Gantt chart</h3>
+            <div className="gantt-chart">
+              {gantt.map((segment, index) => (
                 <div
-                  key={i}
-                  className="flex flex-col justify-center items-center bg-indigo-600 text-white rounded shadow-md"
-                  style={{ width: `${(g.end - g.start) * 40}px` }}
+                  className="gantt-block"
+                  key={`${segment.name}-${segment.start}-${index}`}
+                  style={{ width: `${Math.max((segment.end - segment.start) * 56, 70)}px` }}
                 >
-                  <span className="text-sm font-bold">{g.name}</span>
-                  <span className="text-xs">{g.start}-{g.end}</span>
+                  <span>{segment.name}</span>
+                  <span>{segment.start}–{segment.end}</span>
                 </div>
               ))}
             </div>
           </div>
-        </div>
+        </section>
       )}
     </section>
   );

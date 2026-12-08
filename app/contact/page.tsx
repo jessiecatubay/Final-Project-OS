@@ -9,117 +9,122 @@ import {
   FaEnvelope,
 } from "react-icons/fa";
 
+const socials = [
+  {
+    name: "Facebook",
+    handle: "itsmecracklings",
+    icon: <FaFacebookF />,
+    link: "https://www.facebook.com/itsmecracklings",
+  },
+  {
+    name: "X",
+    handle: "@CatubayJessie",
+    icon: <FaTwitter />,
+    link: "https://x.com/CatubayJessie",
+  },
+  {
+    name: "Instagram",
+    handle: "@itsmecracklings",
+    icon: <FaInstagram />,
+    link: "https://www.instagram.com/itsmecracklings/",
+  },
+  {
+    name: "TikTok",
+    handle: "@its_me_cracklings",
+    icon: <FaTiktok />,
+    link: "https://www.tiktok.com/@its_me_cracklings",
+  },
+  {
+    name: "Email",
+    handle: "catubayfrancis7@gmail.com",
+    icon: <FaEnvelope />,
+    link: "mailto:catubayfrancis7@gmail.com",
+  },
+];
+
 export default function Contact() {
   const [submitted, setSubmitted] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    setSubmitted(true);
-  };
+  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    const name = String(formData.get("name") ?? "");
+    const email = String(formData.get("email") ?? "");
+    const message = String(formData.get("message") ?? "");
+    const subject = encodeURIComponent(`Portfolio message from ${name}`);
+    const body = encodeURIComponent(`${message}\n\nFrom: ${name}\nEmail: ${email}`);
 
-  const socials = [
-    {
-      name: "Facebook",
-      icon: <FaFacebookF />,
-      link: "https://www.facebook.com/itsmecracklings",
-    },
-    {
-      name: "X",
-      icon: <FaTwitter />,
-      link: "https://x.com/CatubayJessie",
-    },
-    {
-      name: "Instagram",
-      icon: <FaInstagram />,
-      link: "https://www.instagram.com/itsmecracklings/",
-    },
-    {
-      name: "Gmail",
-      icon: <FaEnvelope />,
-      link: "mailto:catubayfrancis7@gmail.com",
-    },
-    {
-      name: "TikTok",
-      icon: <FaTiktok />,
-      link: "https://www.tiktok.com/@its_me_cracklings",
-    },
-  ];
+    window.location.href = `mailto:catubayfrancis7@gmail.com?subject=${subject}&body=${body}`;
+    setSubmitted(true);
+  }
 
   return (
-    <section className="w-full max-w-3xl mx-auto space-y-10 animate-fade-up">
-      {/* TITLE */}
-      <div className="space-y-2 text-center">
-        <h1 className="text-4xl font-extrabold tracking-tight">
-          Contact{" "}
-          <span className="bg-gradient-to-r from-blue-600 to-indigo-600 bg-clip-text text-transparent">
-            Me
-          </span>
-        </h1>
-        <p className="text-gray-600">
-          I'd love to hear from you! Send me a message or connect via socials.
+    <section className="contact-page page-enter">
+      <div className="contact-intro">
+        <div>
+          <span className="eyebrow">Start a conversation</span>
+          <h1 className="page-title">Let&apos;s connect.</h1>
+          <p className="page-intro">
+            I&apos;d love to hear from you. Send a note or find me on one of my
+            social channels.
+          </p>
+          <a className="contact-email" href="mailto:catubayfrancis7@gmail.com">
+            <span aria-hidden="true">↗</span> catubayfrancis7@gmail.com
+          </a>
+        </div>
+        <p className="contact-note">
+          Have a question, an idea, or just want to say hello? My inbox is open.
         </p>
       </div>
 
-      {/* FORM */}
-      <div className="bg-white shadow-md border border-gray-200 rounded-2xl p-8 animate-zoom-in">
-        {submitted ? (
-          <p className="text-green-600 text-center font-medium text-lg">
-            Thank you! Your message has been sent.
-          </p>
-        ) : (
-          <form
-            onSubmit={handleSubmit}
-            className="space-y-5"
-          >
-            <div>
-              <label className="block text-gray-700 font-medium mb-1">Name:</label>
-              <input
-                type="text"
-                required
-                className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-gray-700 font-medium mb-1">Email:</label>
-              <input
-                type="email"
-                required
-                className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-              />
-            </div>
-            <div>
-              <label className="block text-gray-700 font-medium mb-1">Message:</label>
-              <textarea
-                required
-                className="w-full border border-gray-300 rounded-lg p-3 focus:ring-2 focus:ring-indigo-500 focus:outline-none"
-                rows={5}
-              ></textarea>
-            </div>
-            <button
-              type="submit"
-              className="w-full bg-indigo-600 text-white font-semibold py-3 rounded-lg shadow hover:bg-indigo-700 transition"
-            >
-              Send Message
-            </button>
-          </form>
-        )}
-      </div>
-
-      {/* SOCIALS */}
-      <div className="flex justify-center space-x-6 mt-6 animate-fade-up">
-        {socials.map((social, index) => (
+      <div className="social-list" aria-label="Social profiles">
+        {socials.map((social) => (
           <a
-            key={index}
+            className="social-link"
             href={social.link}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-gray-600 hover:text-indigo-600 text-2xl transition"
-            aria-label={social.name}
+            key={social.name}
+            target={social.link.startsWith("mailto:") ? undefined : "_blank"}
+            rel={social.link.startsWith("mailto:") ? undefined : "noopener noreferrer"}
           >
-            {social.icon}
+            <span className="social-name">
+              <span className="social-icon" aria-hidden="true">{social.icon}</span>
+              {social.name}
+            </span>
+            <span className="social-handle">{social.handle}</span>
           </a>
         ))}
       </div>
+
+      <section className="contact-form-wrap" aria-labelledby="message-title">
+        <h2 id="message-title">Or send a message</h2>
+        <p>
+          This opens your email app with the message ready to send. Your details
+          aren&apos;t submitted to this website.
+        </p>
+        <form className="contact-form" onSubmit={handleSubmit}>
+          <label>
+            Name
+            <input name="name" type="text" autoComplete="name" required />
+          </label>
+          <label>
+            Email
+            <input name="email" type="email" autoComplete="email" required />
+          </label>
+          <label>
+            Message
+            <textarea name="message" required />
+          </label>
+          <button className="button" type="submit">
+            Prepare email <span className="button-arrow" aria-hidden="true">↗</span>
+          </button>
+          {submitted && (
+            <p className="form-notice" role="status">
+              Your email app should open with the message ready. Send it there to complete delivery.
+            </p>
+          )}
+        </form>
+      </section>
+
     </section>
   );
 }
