@@ -1,6 +1,31 @@
 import Image from "next/image";
 
-const projects = [
+interface Project {
+  name: string;
+  description: string;
+  image: string;
+  link?: string;
+  destination?: string;
+  technologies?: string[];
+}
+
+const projects: Project[] = [
+  {
+    name: "Skolarly",
+    description:
+      "An AI-powered study platform with lesson explanations, quiz generation, AI tutoring, study planning, document uploads, and RAG support.",
+    image: "/skolarly.png",
+    technologies: [
+      "Next.js",
+      "React",
+      "TypeScript",
+      "Tailwind CSS",
+      "Express.js",
+      "PostgreSQL",
+      "Prisma",
+      "Google Gemini",
+    ],
+  },
   {
     name: "My Portfolio",
     description: "My Operating System (OS) Final Project.",
@@ -36,7 +61,7 @@ export default function Projects() {
             A collection of my recent work and development practice.
           </p>
         </div>
-        <span className="section-index">03 projects / Portfolio</span>
+        <span className="section-index">04 projects / Portfolio</span>
       </div>
 
       <div className="project-list">
@@ -46,15 +71,24 @@ export default function Projects() {
             <div className="project-copy">
               <h2>{project.name}</h2>
               <p>{project.description}</p>
-              <a
-                className="project-link"
-                href={project.link}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span>{project.destination}</span>
-                <span className="button-arrow" aria-hidden="true">↗</span>
-              </a>
+              {project.technologies && (
+                <ul className="skill-list project-tech-list" aria-label={`${project.name} technologies`}>
+                  {project.technologies.map((technology) => (
+                    <li className="skill-tag" key={technology}>{technology}</li>
+                  ))}
+                </ul>
+              )}
+              {project.link && project.destination && (
+                <a
+                  className="project-link"
+                  href={project.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{project.destination}</span>
+                  <span className="button-arrow" aria-hidden="true">↗</span>
+                </a>
+              )}
             </div>
             <div className="project-row-image">
               <Image

@@ -693,6 +693,12 @@ textarea:focus-visible {
   line-height: 1.7;
 }
 
+.project-tech-list {
+  margin: 0 0 18px;
+  padding: 0;
+  list-style: none;
+}
+
 .project-row-image {
   position: relative;
   width: 100%;
